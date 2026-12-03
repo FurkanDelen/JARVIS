@@ -1,0 +1,54 @@
+# ALLOW-LIST: everything in this folder is ignored unless it is explicitly listed below.
+/*
+
+# --- repository files
+!/.gitignore
+!/README.md
+!/.env.example
+
+# --- source
+!/core/
+/core/*
+!/core/*.py
+!/core/*.mjs
+!/core/README.md
+!/core/router.md
+!/agents/
+!/commands/
+!/tests/
+!/config/
+/config/*
+!/config/README.md
+!/config/jarvis_settings.md
+!/config/providers.json
+!/config/local_settings.example.json
+!/config/workspace.example.json
+!/jarvis_telegram_bot.py
+!/jarvis_inbox_watcher.py
+!/jarvis_send_result.py
+!/jarvis_daemon_launcher.pyw
+!/jarvis_telegram_register.py
+!/jarvis_telegram_install.bat
+!/jarvis_telegram_start.bat
+!/start_jarvis.bat
+!/JARVIS.md
+!/TELEGRAM_SETUP.md
+!/AGENTS.example.md
+
+# --- NEVER commit: personal / machine-specific files (kept local only)
+/AGENTS.md
+/config/local_settings.json
+/config/workspace.json
+/config/paths.md
+
+# --- never commit secrets, runtime state, logs or caches
+.env
+*.env
+*.bak
+*.bak[0-9]*
+*.bak_*
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.log
