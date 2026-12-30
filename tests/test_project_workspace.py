@@ -31,8 +31,23 @@ class TestValidateProjectDir(unittest.TestCase):
         finally:
             shutil.rmtree(td, ignore_errors=True)
 
-    def test_nonexistent_dir_rejected(self):
-        self.assertIsNone(pw._validate_project_dir(r"C:\nonexistent_xyz_jarvis_test"))
+    def test_missing_dir_is_created_when_parent_exists(self):
+        td = _tmp_project()
+        try:
+            new = Path(td) / "new_project"
+            self.assertEqual(pw._validate_project_dir(str(new)), new.resolve())
+            self.assertTrue(new.is_dir())
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
+    def test_missing_parent_rejected(self):
+        td = _tmp_project()
+        try:
+            missing = Path(td) / "missing"
+            self.assertIsNone(pw._validate_project_dir(str(missing / "project")))
+            self.assertFalse(missing.exists())
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
 
     def test_relative_path_rejected(self):
         self.assertIsNone(pw._validate_project_dir("relative/path"))
@@ -116,7 +131,8 @@ class TestSetGetDefaultProjectDir(_IsolatedConfigMixin, unittest.TestCase):
         self.assertIn("JARVIS", msg)
 
     def test_set_nonexistent_rejected(self):
-        ok, _ = pw.set_default_project_dir(r"C:\does_not_exist_xyz_jarvis")
+        missing = Path.home() / "jarvis_missing_parent_xyz" / "project"
+        ok, _ = pw.set_default_project_dir(str(missing))
         self.assertFalse(ok)
 
     def test_set_empty_rejected(self):
@@ -291,7 +307,8 @@ class TestBotSetprojectHandler(unittest.TestCase):
 
     def test_invalid_dir_error(self):
         with mock.patch("jarvis_telegram_bot._send", return_value=1) as ms:
-            self._bot._handle_setproject("999", r"/setproject C:\nonexistent_xyz")
+            missing = Path.home() / "jarvis_missing_parent_xyz" / "project"
+            self._bot._handle_setproject("999", f"/setproject {missing}")
         self.assertIn("❌", ms.call_args[0][1])
 
     def test_jarvis_root_rejected(self):

@@ -63,7 +63,7 @@ def _validate_project_dir(raw: str) -> Optional[Path]:
     Dizin yolunu dogrula:
       - Mutlak yol olmali
       - JARVIS_ROOT olmamali
-      - Var olmali ve dizin olmali
+      - Dizin olmali; yoksa ve ebeveyni varsa olusturulur
       - Null byte / UNC olmamali
     """
     if not raw or not raw.strip():

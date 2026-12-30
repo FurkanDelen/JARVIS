@@ -811,7 +811,7 @@ class TestTargetWorkspacePropagation(unittest.TestCase):
         """--dir flag'i doğru parse edilmeli."""
         import sys; sys.path.insert(0, _JR + "")
         from jarvis_telegram_bot import _parse_target_dir
-        req, tdir = _parse_target_dir(r"hesap makinesi yaz --dir " + _HOMEW + r"\projeler\calc")
+        req, tdir = _parse_target_dir(r"hesap makinesi yaz --dir " + _HOMEW + r"\calc")
         self.assertEqual(req.strip(), "hesap makinesi yaz")
         self.assertIsNotNone(tdir)
 
@@ -819,7 +819,7 @@ class TestTargetWorkspacePropagation(unittest.TestCase):
         """proje: flag'i doğru parse edilmeli."""
         import sys; sys.path.insert(0, _JR + "")
         from jarvis_telegram_bot import _parse_target_dir
-        req, tdir = _parse_target_dir(r"hesap makinesi yaz proje: " + _HOMEW + r"\projeler\calc")
+        req, tdir = _parse_target_dir(r"hesap makinesi yaz proje: " + _HOMEW + r"\calc")
         self.assertIn("hesap makinesi yaz", req)
         self.assertIsNotNone(tdir)
 

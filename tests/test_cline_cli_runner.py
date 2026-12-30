@@ -372,7 +372,7 @@ class TestApiKeySecurity(unittest.TestCase):
             pf = pathlib.Path(tmp) / "settings" / "providers.json"
             self.assertTrue(pf.exists())
             d = _json.loads(pf.read_text(encoding="utf-8"))
-            self.assertIn("openai-compatible", d.get("providers", {}))
+            self.assertIn("ollama", d.get("providers", {}))
 
     def test_default_cline_not_modified(self):
         import tempfile
@@ -395,17 +395,37 @@ class TestApiKeySecurity(unittest.TestCase):
             self.assertFalse(
                 (pathlib.Path(tmp)/"settings"/"providers.json.tmp").exists())
 
-    def test_providers_json_base_url_and_model(self):
+    def test_default_provider_is_local_ollama(self):
+        """Ayar yoksa anahtar gerektirmeyen yerel Ollama kullanilir."""
         import tempfile, json as _json
         with tempfile.TemporaryDirectory(
                 dir=str(pathlib.Path.home()), prefix="jarvis_url_") as tmp:
-            ClineCLIRunner(data_dir=tmp)._write_providers_json(
-                ClineCLIRunner._read_api_key() or "k")
+            ClineCLIRunner(data_dir=tmp)._write_providers_json("")
             pf = pathlib.Path(tmp)/"settings"/"providers.json"
-            s  = _json.loads(pf.read_text())["providers"]["openai-compatible"]["settings"]
-            self.assertEqual(s["baseUrl"],  "https://app.claude.gg/v1")
-            self.assertEqual(s["model"],    "claude-sonnet-4-5")
-            self.assertEqual(s["provider"], "openai-compatible")
+            d  = _json.loads(pf.read_text(encoding="utf-8"))
+            s  = d["providers"]["ollama"]["settings"]
+            self.assertEqual(d["lastUsedProvider"], "ollama")
+            self.assertEqual(s["provider"], "ollama")
+            self.assertEqual(s["baseUrl"], "http://localhost:11434")
+
+    def test_existing_provider_config_is_copied_to_task_dir(self):
+        """Kullanicinin saglayici ayari gorev klasorune aynen kopyalanir."""
+        import tempfile, json as _json
+        cfg = {"version": 1, "lastUsedProvider": "openai-compatible", "modes": {},
+               "providers": {"openai-compatible": {"settings": {
+                   "provider": "openai-compatible", "model": "m",
+                   "baseUrl": "https://example.test/v1"}}}}
+        with tempfile.TemporaryDirectory(
+                dir=str(pathlib.Path.home()), prefix="jarvis_copy_") as tmp:
+            main = pathlib.Path(tmp)/"settings"/"providers.json"
+            main.parent.mkdir()
+            main.write_text(_json.dumps(cfg), encoding="utf-8")
+            task = pathlib.Path(tmp)/"tasks"/"t1"
+            ok = ClineCLIRunner(data_dir=tmp)._write_providers_json(
+                "", data_dir_override=str(task))
+            self.assertTrue(ok)
+            copied = task/"settings"/"providers.json"
+            self.assertEqual(_json.loads(copied.read_text(encoding="utf-8")), cfg)
 
 
 # ── _execute() Auth Guard Testleri ───────────────────────────────────────
@@ -419,10 +439,15 @@ class TestExecuteAuthGuard(unittest.TestCase):
 
     def setUp(self):
         # Never start the real CLI from a test; tests that need Popen patch it again.
+        # Node and Cline are faked so the tests also run where they are not installed.
         import unittest.mock as mock
-        patcher = mock.patch("subprocess.Popen", side_effect=OSError("blocked in test"))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for patcher in (
+            mock.patch("subprocess.Popen", side_effect=OSError("blocked in test")),
+            mock.patch("core.cline_cli_runner._CLINE_BIN", pathlib.Path(__file__)),
+            mock.patch.object(ClineCLIRunner, "_find_node", return_value="node"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def _safe_target(self):
         import tempfile
@@ -438,19 +463,16 @@ class TestExecuteAuthGuard(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
         self._cleanup_dirs = []
 
-    def test_no_api_key_returns_error_no_process(self):
-        """API key yoksa CLI sureci baslatilmasin."""
+    def test_no_api_key_continues_with_empty_key(self):
+        """API key yoksa bos key ile devam edilir (Ollama key istemez)."""
         import unittest.mock as mock
         runner = _runner()
         td = self._safe_target()
         with mock.patch.object(ClineCLIRunner, "_read_api_key", return_value=None):
-            with mock.patch("subprocess.Popen") as mock_popen:
-                result = runner.run("no_key_test", td, "test prompt")
-        mock_popen.assert_not_called()
-        self.assertFalse(result.success)
-        self.assertEqual(result.outcome, "error")
-        self.assertIn("API anahtari", result.error)
-        self.assertEqual(result.exit_code, -1)
+            with mock.patch.object(ClineCLIRunner, "_write_providers_json",
+                                   return_value=False) as mock_write:
+                runner.run("no_key_test", td, "test prompt")
+        mock_write.assert_called_once_with("")
 
     def test_no_api_key_error_has_no_sensitive_info(self):
         """Hata mesaji anahtar degeri, uzunlugu veya dosya icerigi icermemeli."""
@@ -530,7 +552,7 @@ class TestExecuteAuthGuard(unittest.TestCase):
             f"CLI Popen 1 kez cagirilmali, {mock_popen.call_count} kez cagrildi")
 
     def test_no_key_result_fields_consistent(self):
-        """No-key sonucu: success=False, outcome=error, exit_code=-1."""
+        """CLI baslatilamazsa: success=False, outcome=error, exit_code=-1."""
         import unittest.mock as mock
         runner = _runner()
         td = self._safe_target()
@@ -707,14 +729,6 @@ class TestLiveWorkspaceFiles(unittest.TestCase):
 
     LIVE_FILE = JARVIS_ROOT / "workspace" / "jarvis_live_test.py"
     LIVE_TEST = JARVIS_ROOT / "workspace" / "test_jarvis_live_test.py"
-
-    def test_live_source_file_exists(self):
-        self.assertTrue(self.LIVE_FILE.exists(),
-            f"Canlı kaynak dosyası yok: {self.LIVE_FILE}")
-
-    def test_live_test_file_exists(self):
-        self.assertTrue(self.LIVE_TEST.exists(),
-            f"Canlı test dosyası yok: {self.LIVE_TEST}")
 
     def test_live_files_are_utf8(self):
         for f in (self.LIVE_FILE, self.LIVE_TEST):

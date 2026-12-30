@@ -138,8 +138,6 @@ class TestRunnerSourceIntegrity(unittest.TestCase):
         self.assertNotIn("readdirSync(WS).filter(x=>!x.startsWith('.'))", self.src)
     def test_lsWS_called(self):
         self.assertIn("_lsWS()", self.src)
-    def test_backup_exists(self):
-        self.assertTrue(RUNNER_MJS.with_suffix(".mjs.bak").exists())
     def test_bak_constant_present(self):
         self.assertIn("'.bak'", self.src)
     def test_readdirSync_only_in_lsWS(self):

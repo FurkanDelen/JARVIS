@@ -202,7 +202,7 @@ class TestParseTargetDir:
         return _parse_target_dir(request)
 
     def test_double_dash_dir(self):
-        req, target = self._parse("hesap makinesi yaz --dir " + _HOMEW + "\\projeler\\calc")
+        req, target = self._parse("hesap makinesi yaz --dir " + _HOMEW + "\\calc")
         assert target is not None
         assert "calc" in str(target)
         assert "--dir" not in req
@@ -215,7 +215,7 @@ class TestParseTargetDir:
     def test_hedef_klasor_format(self):
         """Format 3: Türkçe doğal dil 'Hedef klasör: ...'"""
         req, target = self._parse(
-            "Hedef klasör: " + _HOMEW + "\\projeler\\jarvis_calc_test\n\n"
+            "Hedef klasör: " + _HOMEW + "\\jarvis_calc_test\n\n"
             "Bu klasörde Python hesap makinesi oluştur."
         )
         assert target is not None, "Hedef klasör: formatı parse edilemedi"
@@ -224,7 +224,7 @@ class TestParseTargetDir:
 
     def test_hedef_dizin_format(self):
         """Format 3 varyant: 'Hedef dizin: ...'"""
-        req, target = self._parse("Hedef dizin: " + _HOMEW + "\\projeler\\myproject\nkod yaz")
+        req, target = self._parse("Hedef dizin: " + _HOMEW + "\\myproject\nkod yaz")
         assert target is not None
         assert "myproject" in str(target)
 
@@ -240,7 +240,7 @@ class TestParseTargetDir:
 
     def test_clean_request_after_parse(self):
         """Parse sonrası request temizlenmeli."""
-        req, target = self._parse("kod yaz --dir " + _HOMEW + "\\projeler\\calc sonuç ver")
+        req, target = self._parse("kod yaz --dir " + _HOMEW + "\\calc sonuç ver")
         assert "--dir" not in req
         assert "" + _HOMEW + "\\projeler\\calc" not in req
         assert "kod yaz" in req

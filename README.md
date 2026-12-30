@@ -1,5 +1,7 @@
 # JARVIS
 
+[![Tests](https://github.com/FurkanDelen/JARVIS/actions/workflows/tests.yml/badge.svg)](https://github.com/FurkanDelen/JARVIS/actions/workflows/tests.yml)
+
 A Telegram-controlled personal assistant for Windows. You send a task from Telegram; JARVIS routes it
 (natural-language router, policy checks), hands coding work to coding agents (Cline / Claude / a native
 engine), runs and tests projects, and reports the result back to Telegram.
