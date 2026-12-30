@@ -4,6 +4,8 @@
 # --- repository files
 !/.gitignore
 !/README.md
+!/LICENSE
+!/requirements.txt
 !/.env.example
 
 # --- source

@@ -417,6 +417,13 @@ class TestExecuteAuthGuard(unittest.TestCase):
     Gercek _execute() akisini kapsar — sadece yardimci fonksiyonlar mock'lanir.
     """
 
+    def setUp(self):
+        # Never start the real CLI from a test; tests that need Popen patch it again.
+        import unittest.mock as mock
+        patcher = mock.patch("subprocess.Popen", side_effect=OSError("blocked in test"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _safe_target(self):
         import tempfile
         td = tempfile.mkdtemp(dir=str(pathlib.Path.home()),

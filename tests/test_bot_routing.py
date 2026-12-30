@@ -44,6 +44,13 @@ def mock_send():
         yield m
 
 
+@pytest.fixture(autouse=True)
+def mock_claude_task():
+    """Plain text goes to Claude Code; never start a real agent from a test."""
+    with patch("jarvis_telegram_bot._handle_claude_task") as m:
+        yield m
+
+
 @pytest.fixture()
 def mock_mission_thread():
     with patch("jarvis_telegram_bot._start_mission_thread") as m:
@@ -82,12 +89,11 @@ def _route(update, send_mock, mission_mock=None):
 
 class TestMessageRouting:
 
-    def test_plain_text_starts_mission(self, mock_send, mock_mission_thread):
+    def test_plain_text_goes_to_claude(self, mock_send, mock_claude_task):
         upd = _make_update("Python hesap makinesi yaz")
-        result = _route(upd, mock_send, mock_mission_thread)
+        result = _route(upd, mock_send)
         assert result == "PLAIN_TEXT"
-        mock_mission_thread.assert_called_once()
-        assert mock_mission_thread.call_args[0][1] == "Python hesap makinesi yaz"
+        mock_claude_task.assert_called_once_with(TEST_CHAT_ID, "Python hesap makinesi yaz")
 
     def test_durum_command(self, mock_send):
         # COMMANDS dict'i fonksiyon referansı tutuyor — patch yerine send çağrısını doğrula
@@ -125,10 +131,10 @@ class TestMessageRouting:
         mock_mission_thread.assert_not_called()
         mock_send.assert_not_called()
 
-    def test_too_short_message_rejected(self, mock_send, mock_mission_thread):
-        result = _route(_make_update("ok"), mock_send)
+    def test_too_short_message_rejected(self, mock_send, mock_claude_task):
+        result = _route(_make_update("x"), mock_send)
         assert result == "PLAIN_TEXT"
-        mock_mission_thread.assert_not_called()
+        mock_claude_task.assert_not_called()
         mock_send.assert_called_once()
         assert "kısa" in mock_send.call_args[0][1].lower()
 

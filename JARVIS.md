@@ -1,10 +1,9 @@
 # JARVIS CORE — Temel Çalışma Prensipleri
 
-**Versiyon:** 2.3 FINAL — STABLE RELEASE
+**Versiyon:** 2.3
 **Oluşturulma:** 2026-09-21
 **Son Güncelleme:** 2026-09-21
 **Platform:** Windows / Genel Amaçlı Kişisel Yazılım Ajansı
-**Test Durumu:** 292/292 PASS — 0 FAIL
 
 ---
 

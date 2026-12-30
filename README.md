@@ -10,7 +10,7 @@ engine), runs and tests projects, and reports the result back to Telegram.
 | `jarvis_telegram_bot.py` | Telegram bot (long polling): commands, task routing, reports |
 | `jarvis_inbox_watcher.py`, `jarvis_send_result.py` | File-based inbox / result hand-off with Cline |
 | `core/` | Routing, policy and security checks, task engine and queue, coding-agent bridges, project runner, notifications |
-| `tests/` | Unit tests (`python -m pytest tests`) |
+| `tests/` | Unit tests (`pip install pytest`, then `python -m pytest tests`) |
 | `config/` | Settings docs and templates (`*.example.json`) |
 | `AGENTS.example.md` | Template for the Cline instructions file `AGENTS.md` |
 
@@ -21,8 +21,12 @@ engine), runs and tests projects, and reports the result back to Telegram.
    - `config/local_settings.example.json` → `config/local_settings.json`
    - `config/workspace.example.json` → `config/workspace.json`
    - `AGENTS.example.md` → `AGENTS.md`
-3. Start: `start_jarvis.bat`
+3. Install the dependencies: `pip install -r requirements.txt`
+4. Start: `start_jarvis.bat`
 
 ## Privacy
 Secrets are read only from environment variables. Personal paths, names and project lists live in
 the git-ignored local files above; the code derives paths from the current user's home folder.
+
+## License
+[MIT](LICENSE)
